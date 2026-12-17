@@ -1,8 +1,12 @@
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 
+from src.config import random_state as configured_random_state
 
-def load_data(test_size=0.2, random_state=42):
+
+def load_data(test_size=0.2, random_state=None):
+    if random_state is None:
+        random_state = configured_random_state()
     dataset = load_wine(as_frame=True)
     X = dataset.data
     y = dataset.target

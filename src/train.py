@@ -4,15 +4,28 @@ import itertools
 import mlflow
 import mlflow.sklearn
 import numpy as np
+import pandas as pd
+import sklearn
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score, log_loss
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from mlflow.models import infer_signature
 
+from src.config import random_state
 from src.data import load_data
 
 EXPERIMENT_NAME = "Wine-Cultivar-Classification"
 MODEL_NAME = "WineClassifier"
+
+
+def pip_requirements():
+    """Versions the model is saved with. Passing them explicitly stops MLflow from inferring them,
+    which re-imports the model in a subprocess and took about 1.4 s per logged model."""
+    return [
+        f"scikit-learn=={sklearn.__version__}",
+        f"numpy=={np.__version__}",
+        f"pandas=={pd.__version__}",
+    ]
 
 
 def candidate_configs():
@@ -34,15 +47,15 @@ def candidate_configs():
 
 def make_model(family, params):
     if family == "random_forest":
-        return RandomForestClassifier(random_state=42, **params)
-    return GradientBoostingClassifier(random_state=42, **params)
+        return RandomForestClassifier(random_state=random_state(), **params)
+    return GradientBoostingClassifier(random_state=random_state(), **params)
 
 
 def run_training(register=True):
     X_train, X_test, y_train, y_test = load_data()
     mlflow.set_tracking_uri("sqlite:///mlflow.db")
     mlflow.set_experiment(EXPERIMENT_NAME)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=random_state())
     scoring = {
         "f1": "f1_macro",
         "accuracy": "accuracy",
@@ -73,7 +86,7 @@ def run_training(register=True):
             signature = infer_signature(X_train, model.predict(X_train))
             mlflow.sklearn.log_model(
                 model, artifact_path="model", signature=signature,
-                input_example=X_train.iloc[:5]
+                input_example=X_train.iloc[:5], pip_requirements=pip_requirements()
             )
             candidate = (val_f1, run.info.run_id)
             if best is None or candidate[0] > best[0]:

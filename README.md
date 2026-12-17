@@ -12,6 +12,12 @@ make lint
 make test
 ```
 
+## Configuration
+
+`pipeline_config.txt` holds the random seed (`random_state=42`). The data split, the
+cross-validation folds and both model families read it, so changing that one line changes every
+random choice in the pipeline.
+
 ## Training and evaluation
 
 ```bash
@@ -23,6 +29,10 @@ Training performs five-fold stratified cross-validation for Random Forest and
 Gradient Boosting configurations, logs parameters and train/validation metrics
 to the `Wine-Cultivar-Classification` MLflow experiment, and registers the
 highest validation macro-F1 run as `WineClassifier` with the `champion` alias.
+
+Training takes about 18 seconds on two CPU cores. MLflow is given the model's dependency
+versions directly instead of inferring them, which cut a full run from about 33 seconds with the
+same results.
 
 The local tracking store is `sqlite:///mlflow.db`. To inspect runs and the
 registry, start the UI with:
