@@ -2,6 +2,19 @@
 
 Reproducible classification workflow for the sklearn Wine dataset.
 
+## How it works
+
+```mermaid
+flowchart LR
+    C[pipeline_config.txt<br/>one random seed] --> S[Split the Wine data]
+    S --> V[5-fold cross-validation]
+    V --> R[Random forest]
+    V --> G[Gradient boosting]
+    R & G --> M[(MLflow runs)]
+    M --> B[Best macro F1 registered<br/>as champion]
+    B --> E[evaluate.py]
+```
+
 ## Setup
 
 Requires Python 3.10.
@@ -54,3 +67,7 @@ resolution.
 Capture your actual MLflow UI, passing GitHub Actions run, and Git history
 screenshots for the report. These runtime and repository artifacts must be
 produced from your own execution; they are not fabricated here.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
